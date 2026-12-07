@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf9f5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Inner Room">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>The Secret Teachings of Jesus</title>
+<style>
+:root {
+  --bg: #fbf9f5;
+  --surface: #ffffff;
+  --fg: #1c1917;
+  --muted: #57534e;
+  --subtle: #78716c;
+  --rose: #8f3a32;
+  --border: #e6dfd4;
+  --border-strong: #c9bfb2;
+  color-scheme: light;
+}
+html[data-theme="night"] {
+  --bg: #141210;
+  --surface: #1c1917;
+  --fg: #f3efe8;
+  --muted: #b0a9a2;
+  --subtle: #8a847d;
+  --rose: #d4a39a;
+  --border: #322e2b;
+  --border-strong: #4a4440;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); }
+body {
+  min-height: 100dvh;
+  font-family: "Iowan Old Style", Palatino, Georgia, "Times New Roman", serif;
+  font-size: 1.125rem;
+  line-height: 1.7;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+button:disabled { cursor: not-allowed; opacity: 0.4; }
+a { color: inherit; text-decoration: none; }
+::selection { background: color-mix(in srgb, var(--rose) 35%, transparent); }
+.shell { min-height: 100dvh; display: flex; flex-direction: column; }
+header {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--bg) 95%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top);
+}
+.wrap { width: min(64rem, calc(100% - 2.5rem)); margin: 0 auto; }
+.head {
+  display: flex; flex-direction: column; gap: 1.25rem;
+  padding: 1.25rem 0;
+}
+.brand-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.brand { display: block; }
+.brand-title { font-size: 1.35rem; line-height: 1.15; }
+.kicker {
+  font-size: 0.6875rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--muted); font-weight: 500; margin: 0;
+}
+.brand .kicker { margin-top: 0.5rem; font-size: 0.62rem; }
+nav { display: flex; gap: 1.5rem 1.5rem; overflow-x: auto; padding-bottom: 0.25rem; }
+nav a, .text-link, .action, .ghost {
+  display: inline-flex; align-items: center; min-height: 2.75rem;
+  font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase;
+  border-bottom: 1px solid transparent; color: var(--muted); white-space: nowrap;
+}
+nav a.active { color: var(--fg); border-bottom-color: var(--fg); }
+nav a:hover, .text-link:hover, .ghost:hover, .action:hover { color: var(--fg); }
+.text-link { color: var(--fg); border-bottom-color: var(--fg); letter-spacing: 0.18em; }
+.text-link.quiet { color: var(--muted); border-bottom-color: var(--border-strong); }
+main { flex: 1; padding: 3rem 0 4rem; }
+.page-title {
+  font-weight: 500; letter-spacing: -0.02em; line-height: 1.15;
+  font-size: clamp(2rem, 1.4rem + 3vw, 3.25rem); margin: 0.6rem 0 0;
+}
+.measure { max-width: 60ch; }
+.lede { color: var(--muted); }
+.scripture {
+  font-style: italic; color: var(--rose);
+  font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.45rem);
+  line-height: 1.45; margin: 0.4rem 0 0;
+}
+cite.kicker { display: block; margin-top: 0.8rem; font-style: normal; }
+blockquote { margin: 4rem 0 0; padding-left: 1.5rem; border-left: 1px solid color-mix(in srgb, var(--rose) 50%, transparent); }
+.rule { margin-top: 5rem; padding-top: 3.5rem; border-top: 1px solid var(--border); }
+.mech { display: grid; gap: 0.75rem; margin-top: 2.5rem; }
+.num { color: var(--rose); font-size: 1.25rem; }
+h2 { font-weight: 500; font-size: 1.5rem; margin: 0; }
+.refuses { display: grid; gap: 1rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+.refuses li { border-left: 1px solid var(--border); padding-left: 1rem; }
+.row { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin-top: 2.5rem; }
+.tabs { display: flex; gap: 1.5rem; overflow-x: auto; border-bottom: 1px solid var(--border); margin-top: 2.5rem; }
+.tabs button { min-height: 2.75rem; padding-bottom: 0.25rem; font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid transparent; }
+.tabs button.on { color: var(--fg); border-bottom-color: var(--fg); }
+article.passage { max-width: 48rem; margin-top: 3.5rem; }
+.note { margin: 1rem 0 0; padding-left: 1rem; border-left: 1px solid var(--border); color: var(--muted); }
+.contrast { display: grid; gap: 2rem; margin-top: 3rem; }
+.contrast p { margin: 0.6rem 0 0; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 2.75rem; padding: 0.6rem 1.25rem;
+  border: 1px solid var(--border-strong); color: var(--fg);
+  font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase;
+}
+.btn:hover:not(:disabled) { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn.ghost { border-color: transparent; color: var(--muted); }
+.btn.ghost:hover:not(:disabled) { background: transparent; color: var(--fg); }
+.field, .textin {
+  width: 100%; border: 1px solid var(--border); background: var(--surface);
+  border-radius: 2px; padding: 0.75rem 1rem; color: var(--fg);
+}
+.field { min-height: 8rem; resize: vertical; }
+.textin { height: 2.75rem; }
+.field:focus, .textin:focus, .btn:focus-visible, nav a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--rose); outline-offset: 2px;
+}
+.clock { font-size: clamp(3.5rem, 8vw, 4.5rem); letter-spacing: 0.14em; margin: 2.5rem 0 0; font-variant-numeric: tabular-nums; }
+.list { list-style: none; margin: 2rem 0 0; padding: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.list li { border-top: 1px solid var(--border); }
+.list li:first-child { border-top: 0; }
+.list button.rowbtn { width: 100%; min-height: 3.5rem; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; text-align: left; padding: 1rem 0; }
+.bodyopen { white-space: pre-wrap; padding: 0 0 1.5rem; font-size: 1.25rem; line-height: 1.6; }
+.italic { font-style: italic; }
+.vow-grid { display: grid; gap: 1.25rem; margin-top: 2rem; }
+footer { border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+.foot { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.5rem 0 0.5rem; }
+.foot q { font-style: italic; color: var(--rose); font-size: 0.95rem; }
+.foot-links { display: flex; justify-content: space-between; padding-bottom: 1rem; }
+.theme {
+  min-width: 2.75rem; min-height: 2.75rem; color: var(--muted);
+  font-size: 0.6875rem; letter-spacing: 0.22em; text-transform: uppercase;
+}
+.theme:hover { color: var(--fg); }
+.chamber {
+  min-height: 100dvh; display: flex; flex-direction: column;
+  background: #141210; color: #f3efe8;
+  --bg: #141210; --surface: #1c1917; --fg: #f3efe8; --muted: #b0a9a2;
+  --subtle: #8a847d; --rose: #d4a39a; --border: #322e2b; --border-strong: #4a4440;
+}
+.chamber-mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 4rem 1.25rem; }
+.chamber-actions { width: min(36rem, calc(100% - 2.5rem)); margin: 0 auto 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+.stack { display: flex; flex-direction: column; gap: 0.75rem; }
+.dur { margin-top: 3.5rem; padding: 2.5rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+@media (min-width: 768px) {
+  .head { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  .brand-row .theme { display: none; }
+  .nav-row { display: flex; align-items: flex-end; gap: 1rem; }
+  nav { flex-wrap: wrap; justify-content: flex-end; overflow: visible; }
+  .mech { grid-template-columns: 4rem 1fr; }
+  .refuses { grid-template-columns: 1fr 1fr; }
+  .contrast { grid-template-columns: 1fr 1fr; }
+  .contrast .full { grid-column: 1 / -1; }
+  .vow-grid { grid-template-columns: 1fr 6rem auto; align-items: end; }
+  .foot { flex-direction: row; align-items: center; justify-content: space-between; }
+  .stack.rowish, .chamber-actions .stack { flex-direction: row; justify-content: center; }
+}
+@media (max-width: 767px) {
+  .desk-theme { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const STORAGE_KEY = "inner-room.v1";
+const TRANSLATION = "World English Bible";
+
+const PASSAGES = [
+  { id: "matt-6-1", ref: "Matthew 6:1", kind: "alms", kindLabel: "Secret Alms", text: "Be careful that you don’t do your charitable giving before men, to be seen by them, or else you have no reward from your Father who is in heaven.", note: "The thesis of the entire chapter. The audience changes the reward." },
+  { id: "matt-6-2", ref: "Matthew 6:2", kind: "alms", kindLabel: "Secret Alms", text: "Therefore when you do merciful deeds, don’t sound a trumpet before yourself, as the hypocrites do in the synagogues and in the streets, that they may get glory from men. Most certainly I tell you, they have received their reward.", note: "Public giving is already paid in full — in applause. Nothing remains on the ledger of heaven." },
+  { id: "matt-6-3", ref: "Matthew 6:3–4", kind: "alms", kindLabel: "Secret Alms", text: "But when you do merciful deeds, don’t let your left hand know what your right hand does, so that your merciful deeds may be in secret, then your Father who sees in secret will reward you openly.", note: "The extreme of secrecy: hide it even from yourself. The mechanics of the hidden reward." },
+  { id: "matt-6-5", ref: "Matthew 6:5", kind: "prayer", kindLabel: "Secret Prayer", text: "When you pray, you shall not be as the hypocrites, for they love to stand and pray in the synagogues and in the corners of the streets, that they may be seen by men. Most certainly, I tell you, they have received their reward.", note: "The location of prayer reveals its audience. Street-corner prayer is already answered." },
+  { id: "matt-6-6", ref: "Matthew 6:6", kind: "prayer", kindLabel: "Secret Prayer", text: "But you, when you pray, enter into your inner room, and having shut your door, pray to your Father who is in secret, and your Father who sees in secret will reward you openly.", note: "The instruction in three steps: enter, shut, pray. Not a metaphor — a method." },
+  { id: "matt-6-7", ref: "Matthew 6:7–8", kind: "prayer", kindLabel: "Secret Prayer", text: "In praying, don’t use vain repetitions, as the Gentiles do; for they think that they will be heard for their much speaking. Therefore don’t be like them, for your Father knows what things you need, before you ask him.", note: "Secret prayer is also short prayer. No performance means no padding." },
+  { id: "matt-6-16", ref: "Matthew 6:16", kind: "fasting", kindLabel: "Secret Fasting", text: "Moreover when you fast, don’t be like the hypocrites, with sad faces. For they disfigure their faces, that they may be seen by men to be fasting. Most certainly I tell you, they have received their reward.", note: "Even the face must not leak the secret." },
+  { id: "matt-6-17", ref: "Matthew 6:17–18", kind: "fasting", kindLabel: "Secret Fasting", text: "But you, when you fast, anoint your head, and wash your face; that you are not seen by men to be fasting, but by your Father who is in secret, and your Father, who sees in secret, will reward you.", note: "Appear ordinary outwardly. The secrecy is total." }
+];
+
+const CONTRASTS = [
+  { dismissed: "Sound a trumpet before yourself (Matt 6:2)", instructed: "Don’t let your left hand know what your right hand does (Matt 6:3)", note: "The trumpet version is paid in praise — immediately, fully, finally. The silent version is paid by the Father who sees in secret." },
+  { dismissed: "Pray in the corners of the streets (Matt 6:5)", instructed: "Enter into your inner room, and shut your door (Matt 6:6)", note: "The location of prayer reveals its audience. The closed door is the method, not a metaphor." },
+  { dismissed: "Disfigure the face so fasting is seen (Matt 6:16)", instructed: "Anoint your head, and wash your face (Matt 6:17)", note: "Even the face must not leak the secret. Appear ordinary. The secrecy is total." }
+];
+
+const MECHANICS = [
+  { n: "I", title: "Remove the audience", body: "Every instruction in Matthew 6 works by subtraction. Shut the door. Silence the trumpet. Wash the face. Nothing is added to the act itself — only the witnesses are taken away." },
+  { n: "II", title: "Preserve the reward", body: "Jesus speaks in the language of accounts: those seen by others “have received their reward” — paid, closed, settled. Secrecy is not humility theatre; it is the only way the reward remains unclaimed and held by the Father." },
+  { n: "III", title: "Follow the playbook exactly", body: "Enter the room. Shut the door. Pray to the Father. Keep the left hand ignorant of the right. The instructions are procedural, not poetic — and they are given without institutional add-ons." },
+  { n: "IV", title: "Let the reward be His to give", body: "“Your Father who sees in secret will reward you openly.” The timing and the form belong to Him. The disciple’s part ends at the closed door." }
+];
+
+const REFUSES = [
+  "No accounts, no profiles, no names",
+  "No feeds, followers, or comments",
+  "No streaks ranked against anyone",
+  "No sharing buttons of any kind",
+  "No server storing what you record",
+  "No commentary that outweighs the text"
+];
+
+const NAV = [
+  { hash: "#/", label: "The Premise" },
+  { hash: "#/disciplines", label: "Hidden Disciplines" },
+  { hash: "#/texts", label: "The Texts" },
+  { hash: "#/prayer", label: "Prayer Room" },
+  { hash: "#/log", label: "Secret Log" },
+  { hash: "#/journal", label: "Journal" }
+];
+
+const KIND_LABEL = { prayer: "Secret Prayer", alms: "Anonymous Alms", fast: "Secret Fast" };
+const SEAL_LABEL = { prayer: "Seal this prayer", alms: "Seal this gift", fast: "Seal this fast" };
+const KIND_ORDER = ["prayer", "alms", "fast"];
+const DURATIONS = [
+  { label: "5 min", minutes: 5 },
+  { label: "10 min", minutes: 10 },
+  { label: "15 min", minutes: 15 },
+  { label: "20 min", minutes: 20 },
+  { label: "30 min", minutes: 30 },
+  { label: "No clock watching", minutes: null }
+];
+
+function loadState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    const s = raw && raw.state ? raw.state : (raw || {});
+    return {
+      logs: Array.isArray(s.logs) ? s.logs : [],
+      pages: Array.isArray(s.pages) ? s.pages : [],
+      vows: Array.isArray(s.vows) ? s.vows : [],
+      theme: s.theme === "night" ? "night" : "parchment"
+    };
+  } catch (e) {
+    return { logs: [], pages: [], vows: [], theme: "parchment" };
+  }
+}
+
+let state = loadState();
+let route = routeFromHash();
+let textFilter = "all";
+let prayerMinutes = null;
+let chamber = { open: false, minutes: null, enteredAt: null };
+let chamberNow = Date.now();
+let chamberLeaving = "none";
+let chamberReflection = "";
+let logKind = "prayer";
+let logRunning = false;
+let logStartedAt = null;
+let logElapsed = 0;
+let logReflection = "";
+let openLogId = null;
+let journalDraft = "";
+let openPageId = null;
+let vowKind = "prayer";
+let vowIntention = "Shut the door each morning";
+let vowPerWeek = "3";
+let forgotten = false;
+let tick = null;
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    state: { logs: state.logs, pages: state.pages, vows: state.vows, theme: state.theme },
+    version: 0
+  }));
+}
+
+function uid() {
+  return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+}
+
+function routeFromHash() {
+  const h = location.hash || "#/";
+  if (h === "#" || h === "#/") return "/";
+  return h.replace(/^#/, "");
+}
+
+function startOfWeek(now) {
+  const d = new Date(now || Date.now());
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - d.getDay());
+  return d.getTime();
+}
+
+function weekKept(kind) {
+  const start = startOfWeek();
+  return state.logs.filter(function (l) { return l.kind === kind && l.at >= start; }).length;
+}
+
+function applyTheme() {
+  const root = document.documentElement;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (state.theme === "night") {
+    root.setAttribute("data-theme", "night");
+    root.style.colorScheme = "dark";
+    if (meta) meta.setAttribute("content", "#141210");
+  } else {
+    root.removeAttribute("data-theme");
+    root.style.colorScheme = "light";
+    if (meta) meta.setAttribute("content", "#fbf9f5");
+  }
+}
+
+function el(tag, attrs, children) {
+  const node = document.createElement(tag);
+  if (attrs) {
+    Object.keys(attrs).forEach(function (k) {
+      if (k === "class") node.className = attrs[k];
+      else if (k === "text") node.textContent = attrs[k];
+      else if (k === "html") node.innerHTML = attrs[k];
+      else if (k.slice(0, 2) === "on") node.addEventListener(k.slice(2).toLowerCase(), attrs[k]);
+      else if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) node.setAttribute(k, attrs[k]);
+    });
+  }
+  (children || []).forEach(function (c) {
+    if (c == null || c === false) return;
+    node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  });
+  return node;
+}
+
+function kicker(text) { return el("p", { class: "kicker", text: text }); }
+
+function btn(label, onclick, extra) {
+  return el("button", Object.assign({ class: "btn", type: "button", text: label, onClick: onclick }, extra || {}));
+}
+
+function go(hash) {
+  if (location.hash !== hash) location.hash = hash;
+  else render();
+}
+
+function shell(nodes) {
+  const path = route;
+  const nav = el("nav", { "aria-label": "Primary" }, NAV.map(function (item) {
+    const active = item.hash === "#/" ? path === "/" : path === item.hash.slice(1) || path.indexOf(item.hash.slice(1) + "/") === 0;
+    return el("a", {
+      href: item.hash,
+      class: active ? "active" : "",
+      text: item.label,
+      onClick: function (e) { e.preventDefault(); go(item.hash); }
+    });
+  }));
+  const themeBtn = function (cls) {
+    return el("button", {
+      class: "theme " + cls,
+      type: "button",
+      "aria-pressed": state.theme === "night" ? "true" : "false",
+      "aria-label": state.theme === "night" ? "Switch to daylight" : "Switch to night",
+      text: state.theme === "night" ? "Daylight" : "Night",
+      onClick: function () {
+        state.theme = state.theme === "night" ? "parchment" : "night";
+        save();
+        applyTheme();
+        render();
+      }
+    });
+  };
+  return el("div", { class: "shell" }, [
+    el("header", {}, [
+      el("div", { class: "wrap head" }, [
+        el("div", { class: "brand-row" }, [
+          el("a", { class: "brand", href: "#/", onClick: function (e) { e.preventDefault(); go("#/"); } }, [
+            el("div", { class: "brand-title", text: "The Secret Teachings" }),
+            el("div", { class: "brand-title", text: "of Jesus" }),
+            el("p", { class: "kicker", text: "Matthew 6 — The Inner Room" })
+          ]),
+          themeBtn("")
+        ]),
+        el("div", { class: "nav-row" }, [nav, themeBtn("desk-theme")])
+      ])
+    ]),
+    el("main", {}, [el("div", { class: "wrap" }, nodes)]),
+    el("footer", {}, [
+      el("div", { class: "wrap" }, [
+        el("div", { class: "foot" }, [
+          el("p", { class: "kicker", text: "No accounts · No feeds · No sharing · No tracking" }),
+          el("q", { text: "…and your Father who sees in secret will reward you openly." })
+        ]),
+        el("div", { class: "foot-links" }, [
+          el("a", { class: "kicker", href: "#/privacy", text: "Privacy", onClick: function (e) { e.preventDefault(); go("#/privacy"); } }),
+          el("span", { class: "kicker", text: "Kept on this device" })
+        ])
+      ])
+    ])
+  ]);
+}
+
+function pagePremise() {
+  return shell([
+    kicker("The Premise"),
+    el("h1", { class: "page-title" }, [
+      document.createTextNode("Religion is public."),
+      el("br"),
+      document.createTextNode("Jesus pointed, exclusively, "),
+      el("em", { style: "color:var(--rose)", text: "to the private and the inward." })
+    ]),
+    el("p", { class: "measure lede", text: "The crowd, the corner, the trumpet, the visible fast — these are the practices Jesus names and dismisses. In their place He gives a small, strict set of instructions about a shut door and a hidden hand. This application holds those instructions and nothing else." }),
+    el("div", { class: "row" }, [
+      el("a", { class: "text-link", href: "#/texts", text: "Read the texts", onClick: function (e) { e.preventDefault(); go("#/texts"); } }),
+      el("a", { class: "text-link quiet", href: "#/log", text: "Enter the secret log", onClick: function (e) { e.preventDefault(); go("#/log"); } })
+    ]),
+    el("blockquote", {}, [
+      el("p", { class: "scripture", text: "“But you, when you pray, enter into your inner room, and having shut your door, pray to your Father who is in secret, and your Father who sees in secret will reward you openly.”" }),
+      el("cite", { class: "kicker", text: "Matthew 6:6 · WEB" })
+    ]),
+    el("section", { class: "rule" }, [
+      kicker("The Mechanics of Secrecy"),
+      el("div", {}, MECHANICS.map(function (item) {
+        return el("div", { class: "mech" }, [
+          el("span", { class: "num", text: item.n }),
+          el("div", {}, [
+            el("h2", { text: item.title }),
+            el("p", { class: "measure lede", text: item.body })
+          ])
+        ]);
+      }))
+    ]),
+    el("section", { class: "rule" }, [
+      kicker("What this application refuses"),
+      el("ul", { class: "refuses" }, REFUSES.map(function (line) {
+        return el("li", { text: line });
+      }))
+    ])
+  ]);
+}
+
+function pageTexts() {
+  const list = textFilter === "all" ? PASSAGES : PASSAGES.filter(function (p) { return p.kind === textFilter; });
+  const filters = [
+    { id: "all", label: "All" },
+    { id: "prayer", label: "Secret Prayer" },
+    { id: "alms", label: "Secret Alms" },
+    { id: "fasting", label: "Secret Fasting" }
+  ];
+  return shell([
+    kicker("Red-letter cross-reference"),
+    el("h1", { class: "page-title", text: "The exact words, and nothing added" }),
+    el("p", { class: "measure lede", text: "Only the words of Jesus are set in red, from the " + TRANSLATION + " (public domain). The notes beneath each passage describe the mechanics of the instruction — they are not scripture and carry no weight beside it." }),
+    el("div", { class: "tabs", role: "tablist" }, filters.map(function (f) {
+      return el("button", {
+        type: "button", role: "tab", class: textFilter === f.id ? "on" : "",
+        "aria-selected": textFilter === f.id ? "true" : "false",
+        text: f.label,
+        onClick: function () { textFilter = f.id; render(); }
+      });
+    })),
+    el("div", {}, list.map(function (p) {
+      return el("article", { class: "passage" }, [
+        el("p", { class: "kicker" }, [
+          document.createTextNode(p.ref),
+          document.createTextNode("  ·  "),
+          document.createTextNode(p.kindLabel)
+        ]),
+        el("blockquote", { class: "scripture", style: "margin:0.75rem 0 0; padding:0; border:0" }, [
+          el("p", { class: "scripture", text: "“" + p.text + "”" })
+        ]),
+        el("p", { class: "note measure", text: p.note })
+      ]);
+    })),
+    el("section", { class: "rule" }, [
+      kicker("Public add-on vs. the exact model"),
+      el("div", {}, CONTRASTS.map(function (c) {
+        return el("div", { class: "contrast" }, [
+          el("div", {}, [kicker("What is dismissed"), el("p", { style: "font-size:1.25rem", text: c.dismissed })]),
+          el("div", {}, [kicker("What is instructed"), el("p", { style: "font-size:1.25rem", text: c.instructed })]),
+          el("p", { class: "lede full", text: c.note })
+        ]);
+      }))
+    ])
+  ]);
+}
+
+function pagePrayer() {
+  return shell([
+    kicker("The Prayer Room"),
+    el("h1", { class: "page-title", text: "Enter. Shut the door. Pray." }),
+    el("p", { class: "measure lede", text: "This is a digital inner room. When you enter, everything else falls away — no navigation, no feed, no audience. A quiet clock keeps time only for you, and when you leave you may seal the prayer in your local log or leave without a trace." }),
+    el("div", { class: "dur" }, [
+      kicker("How long will you remain? — optional"),
+      el("div", { class: "tabs", style: "border:0; margin-top:1.5rem" }, DURATIONS.map(function (d) {
+        const on = prayerMinutes === d.minutes;
+        return el("button", {
+          type: "button", class: on ? "on" : "", text: d.label,
+          onClick: function () { prayerMinutes = d.minutes; render(); }
+        });
+      }))
+    ]),
+    el("div", { style: "margin-top:2.5rem" }, [
+      btn("Enter the room and shut the door", enterChamber),
+      el("p", { class: "lede", style: "margin-top:1.25rem; max-width:36rem; font-size:0.95rem" }, [
+        document.createTextNode("Nothing here is transmitted. The timer runs only on this device; closing the tab erases even the memory of it. If you prefer words first, write in the "),
+        el("a", { href: "#/journal", style: "text-decoration:underline; text-underline-offset:4px", text: "Inner Room Journal", onClick: function (e) { e.preventDefault(); go("#/journal"); } }),
+        document.createTextNode(" before you enter.")
+      ])
+    ])
+  ]);
+}
+
+function pad(n) { return String(n).padStart(2, "0"); }
+function formatClock(seconds) {
+  const s = Math.max(0, Math.floor(seconds));
+  return pad(Math.floor(s / 60)) + ":" + pad(s % 60);
+}
+
+function enterChamber() {
+  history.pushState({ innerRoom: true }, "");
+  chamber = { open: true, minutes: prayerMinutes, enteredAt: Date.now() };
+  chamberNow = Date.now();
+  chamberLeaving = "none";
+  chamberReflection = "";
+  ensureTick();
+  render();
+}
+
+function leaveChamber() {
+  if (chamber.open && history.state && history.state.innerRoom) {
+    history.back();
+    return;
+  }
+  closeChamber();
+}
+
+function closeChamber() {
+  chamber = { open: false, minutes: null, enteredAt: null };
+  chamberLeaving = "none";
+  chamberReflection = "";
+  render();
+}
+
+function sealFromChamber() {
+  const seconds = Math.floor((chamberNow - (chamber.enteredAt || chamberNow)) / 1000);
+  state.logs.unshift({ id: uid(), kind: "prayer", seconds: seconds, reflection: chamberReflection.trim(), at: Date.now() });
+  save();
+  leaveChamber();
+}
+
+function pageChamber() {
+  const elapsed = chamberNow - (chamber.enteredAt || chamberNow);
+  const limitMs = chamber.minutes != null ? chamber.minutes * 60 * 1000 : null;
+  const remaining = limitMs != null ? limitMs - elapsed : null;
+  const fulfilled = remaining != null && remaining <= 0;
+  let clockNode;
+  if (limitMs == null) clockNode = el("p", { class: "italic lede", style: "font-size:1.8rem; margin-top:2.5rem", text: "No clock watching." });
+  else clockNode = el("p", { class: "clock", "aria-live": "polite", text: fulfilled ? "00:00" : formatClock(Math.ceil((remaining || 0) / 1000)) });
+  const actions = chamberLeaving === "seal"
+    ? el("div", {}, [
+        kicker("Seal — stays on this device"),
+        el("textarea", { class: "field", style: "margin-top:1rem", placeholder: "What was said behind the closed door…", "aria-label": "Reflection", onInput: function (e) { chamberReflection = e.target.value; } }),
+        el("p", { class: "lede", style: "font-size:0.95rem", text: "Elapsed " + formatClock(elapsed / 1000) + ". You may seal a blank page." }),
+        el("div", { class: "stack", style: "margin-top:0.5rem" }, [
+          btn("Seal this prayer", sealFromChamber),
+          btn("Remain", function () { chamberLeaving = "none"; render(); }, { class: "btn ghost" })
+        ])
+      ])
+    : el("div", { class: "stack" }, [
+        btn("Seal in the secret log", function () { chamberLeaving = "seal"; render(); }),
+        btn("Leave without a trace", leaveChamber, { class: "btn ghost" })
+      ]);
+  return el("div", { class: "chamber" }, [
+    el("div", { style: "padding-top:env(safe-area-inset-top)" }),
+    el("div", { class: "chamber-mid" }, [
+      kicker("The door is shut"),
+      clockNode,
+      fulfilled
+        ? el("p", { class: "italic", style: "color:var(--rose); font-size:1.15rem", text: "The time is fulfilled." })
+        : el("p", { class: "lede", style: "max-width:28rem; font-size:0.95rem", text: "Everything else has fallen away. Pray to your Father who is in secret." })
+    ]),
+    el("div", { class: "chamber-actions" }, [actions])
+  ]);
+}
+
+function kindTabs(value, onChange) {
+  return el("div", { class: "tabs", role: "tablist", "aria-label": "Discipline", style: "border:0; margin:0" }, KIND_ORDER.map(function (k) {
+    return el("button", {
+      type: "button", role: "tab", class: value === k ? "on" : "",
+      "aria-selected": value === k ? "true" : "false",
+      text: KIND_LABEL[k],
+      onClick: function () { onChange(k); }
+    });
+  }));
+}
+
+function pageLog() {
+  const counts = {
+    prayer: state.logs.filter(function (l) { return l.kind === "prayer"; }).length,
+    alms: state.logs.filter(function (l) { return l.kind === "alms"; }).length,
+    fast: state.logs.filter(function (l) { return l.kind === "fast"; }).length
+  };
+  const ofKind = state.logs.filter(function (l) { return l.kind === logKind; });
+  const placeholder = logKind === "prayer" ? "What was said behind the closed door…" : logKind === "alms" ? "Nothing the left hand needs to read…" : "Kept off the face…";
+  function begin() {
+    logStartedAt = Date.now() - logElapsed * 1000;
+    logRunning = true;
+    ensureTick();
+    render();
+  }
+  function still() { logRunning = false; render(); }
+  function resetClock() { logRunning = false; logStartedAt = null; logElapsed = 0; render(); }
+  function onSeal() {
+    state.logs.unshift({ id: uid(), kind: logKind, seconds: logElapsed, reflection: logReflection.trim(), at: Date.now() });
+    logReflection = "";
+    resetClock();
+    save();
+    render();
+  }
+  const controls = [logRunning
+    ? el("button", { class: "action", type: "button", style: "border-bottom-color:var(--fg); color:var(--fg)", text: "Remain still", onClick: still })
+    : el("button", { class: "action", type: "button", style: "border-bottom-color:var(--fg); color:var(--fg)", text: "Begin in silence", onClick: begin })
+  ];
+  if (logElapsed > 0 && !logRunning) {
+    controls.push(el("button", { class: "action", type: "button", text: "Forget the clock", onClick: resetClock }));
+  }
+  return shell([
+    kicker("The Secret Log"),
+    el("h1", { class: "page-title", text: "Kept on this device only" }),
+    el("p", { class: "measure lede", text: "Nothing here is sent anywhere. There is no account and no server copy; clearing this browser’s storage erases it completely. Record only what helps you keep the door shut — and remember the left hand is not supposed to know." }),
+    el("div", { class: "rule", style: "margin-top:3rem; padding-top:2rem" }, [kindTabs(logKind, function (k) { logKind = k; openLogId = null; render(); })]),
+    el("p", { class: "clock", "aria-live": "polite", text: formatClock(logElapsed) }),
+    el("div", { class: "row", style: "margin-top:1rem" }, controls),
+    el("div", { style: "margin-top:3rem" }, [
+      kicker("Reflection — stays on this device"),
+      el("textarea", {
+        class: "field", style: "margin-top:1rem", placeholder: placeholder,
+        onInput: function (e) { logReflection = e.target.value; }
+      }),
+      btn(SEAL_LABEL[logKind], onSeal)
+    ]),
+    el("section", { class: "rule" }, [
+      kicker("Kept quietly — " + counts.prayer + " " + (counts.prayer === 1 ? "prayer" : "prayers") + ", " + counts.alms + " " + (counts.alms === 1 ? "gift" : "gifts") + ", " + counts.fast + " " + (counts.fast === 1 ? "fast" : "fasts")),
+      ofKind.length === 0
+        ? el("p", { class: "lede", style: "max-width:36rem", text: "Nothing recorded. An empty log is not a failure — it may be the most faithful reading of the instruction." })
+        : el("ul", { class: "list" }, ofKind.map(function (entry) {
+            const open = openLogId === entry.id;
+            const date = new Date(entry.at).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+            return el("li", {}, [
+              el("button", {
+                class: "rowbtn", type: "button",
+                onClick: function () { openLogId = open ? null : entry.id; render(); }
+              }, [
+                el("span", { class: "kicker", text: date }),
+                el("span", { class: "lede", style: "font-size:0.95rem", text: entry.seconds > 0 ? formatClock(entry.seconds) : "Uncounted" })
+              ]),
+              open ? el("p", { class: "bodyopen italic", text: entry.reflection ? entry.reflection : "Sealed without words." }) : null
+            ]);
+          }))
+    ])
+  ]);
+}
+
+function pageJournal() {
+  function fold() {
+    const body = journalDraft.trim();
+    if (!body) return;
+    state.pages.unshift({ id: uid(), body: body, at: Date.now() });
+    journalDraft = "";
+    save();
+    render();
+  }
+  return shell([
+    kicker("The Inner Room Journal"),
+    el("h1", { class: "page-title", text: "Write to the Father who is in secret" }),
+    el("p", { class: "measure lede", text: "“Your Father knows what you need before you ask him” (Matt 6:8) — so these pages need no polish and no audience. There are no share buttons, no sync, no backup. What you write lives in this browser and nowhere else; erasing it is final." }),
+    el("div", { class: "rule", style: "margin-top:3rem; padding-top:2.5rem" }, [
+      kicker("New entry — seen by no one else"),
+      el("textarea", {
+        class: "field", style: "margin-top:1rem; min-height:10rem",
+        placeholder: "Speak plainly. He already knows…",
+        onInput: function (e) { journalDraft = e.target.value; const b = e.target.parentNode.querySelector(".btn"); if (b) b.disabled = !e.target.value.trim(); }
+      }),
+      btn("Fold this page away", fold, { disabled: !journalDraft.trim() })
+    ]),
+    el("section", { class: "rule" }, [
+      kicker("Folded pages — " + state.pages.length),
+      state.pages.length === 0
+        ? el("p", { class: "lede", style: "max-width:36rem", text: "No pages yet. The Gentiles heap up many words; you may begin with one honest sentence." })
+        : el("ul", { class: "list" }, state.pages.map(function (page) {
+            const open = openPageId === page.id;
+            const date = new Date(page.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+            const preview = (page.body.split("\n")[0] || "Folded page").slice(0, 72);
+            return el("li", {}, [
+              el("button", {
+                class: "rowbtn", type: "button", style: "flex-direction:column; align-items:flex-start",
+                onClick: function () { openPageId = open ? null : page.id; render(); }
+              }, [
+                el("span", { class: "kicker", text: date }),
+                open ? null : el("span", { class: "lede", text: preview })
+              ]),
+              open ? el("p", { class: "bodyopen", text: page.body }) : null
+            ]);
+          }))
+    ])
+  ]);
+}
+
+function pageDisciplines() {
+  function vow() {
+    const n = Math.max(1, Math.min(99, parseInt(vowPerWeek, 10) || 1));
+    const text = vowIntention.trim();
+    if (!text) return;
+    state.vows = [{ kind: vowKind, intention: text, perWeek: n, at: Date.now() }].concat(state.vows.filter(function (v) { return v.kind !== vowKind; }));
+    save();
+    render();
+  }
+  const rows = state.vows.map(function (v) { return Object.assign({}, v, { kept: weekKept(v.kind) }); });
+  return shell([
+    kicker("Hidden Disciplines"),
+    el("h1", { class: "page-title", text: "Goals with an audience of One" }),
+    el("p", { class: "measure lede", text: "No streaks, no badges, no leaderboard. Set a quiet intention — a number of secret prayers, gifts, or fasts this week — and let the Father who sees in secret be the only witness. Progress is counted from your local log, this week only, and then forgotten." }),
+    el("div", { class: "rule", style: "margin-top:3rem; padding-top:2.5rem" }, [
+      kicker("Set a hidden discipline"),
+      el("div", { style: "margin-top:1.5rem" }, [kindTabs(vowKind, function (k) { vowKind = k; render(); })]),
+      el("div", { class: "vow-grid" }, [
+        el("label", {}, [
+          kicker("Intention"),
+          el("input", { class: "textin", style: "margin-top:0.5rem", value: vowIntention, onInput: function (e) { vowIntention = e.target.value; } })
+        ]),
+        el("label", {}, [
+          kicker("Per week"),
+          el("input", { class: "textin", style: "margin-top:0.5rem", inputmode: "numeric", "aria-label": "Times per week", value: vowPerWeek, onInput: function (e) { vowPerWeek = e.target.value; } })
+        ]),
+        btn("Vow quietly", vow)
+      ])
+    ]),
+    el("section", { class: "rule" }, [
+      kicker("This week, before the Father"),
+      rows.length === 0
+        ? el("p", { class: "measure lede", text: "No vows made. Better not to vow than to vow and not pay — but a quiet intention, kept in secret, is a good beginning." })
+        : el("div", {}, rows.map(function (v) {
+            return el("div", { style: "max-width:42rem; margin-top:2rem" }, [
+              kicker(KIND_LABEL[v.kind]),
+              el("p", { style: "font-size:1.5rem; margin:0.4rem 0 0", text: v.intention }),
+              el("p", { class: "lede", text: v.kept + " kept of " + v.perWeek + " intended — this week only." }),
+              v.kind === vowKind ? el("button", {
+                type: "button", class: "action", style: "color:var(--subtle)",
+                text: "Release this vow",
+                onClick: function () {
+                  state.vows = state.vows.filter(function (x) { return x.kind !== v.kind; });
+                  save();
+                  render();
+                }
+              }) : null
+            ]);
+          })),
+      el("p", { class: "lede italic", style: "max-width:42rem; font-size:1.15rem", text: "“They have received their reward” is said of those who perform. Let these numbers be a memo to yourself, never a measure of yourself." })
+    ])
+  ]);
+}
+
+function pagePrivacy() {
+  return shell([
+    kicker("Privacy"),
+    el("h1", { class: "page-title", text: "Nothing leaves this device" }),
+    el("div", { class: "measure lede", style: "display:grid; gap:1.25rem; margin-top:2rem" }, [
+      el("p", { text: "The Inner Room (The Secret Teachings of Jesus) is a free, open-access, offline companion to Matthew 6. It does not create accounts, does not use analytics, does not show ads, and does not send your journal, log, or vows to any server." }),
+      el("p", {}, [
+        el("strong", { text: "What is stored. " }),
+        document.createTextNode("Journal pages, sealed log entries, and hidden-discipline vows are saved in this browser’s local storage on this device only. Uninstalling the app, clearing site data, or using Forget below erases them. There is no backup and no cloud copy.")
+      ]),
+      el("p", {}, [
+        el("strong", { text: "What is not collected. " }),
+        document.createTextNode("No name, email, phone, location, contacts, photos, or identifiers. No advertising ID. No crash telemetry from this application itself.")
+      ]),
+      el("p", {}, [
+        el("strong", { text: "Open access. " }),
+        document.createTextNode("Distributed freely without paywalls, subscriptions, or payment processing. No financial information is ever requested or handled.")
+      ]),
+      el("p", {}, [
+        el("strong", { text: "Children. " }),
+        document.createTextNode("The content is Scripture and private devotion. No personal data is collected from anyone, including children.")
+      ]),
+      el("p", {}, [
+        el("strong", { text: "Contact. " }),
+        document.createTextNode("Questions about this edition may be sent to roberttilford19@gmail.com.")
+      ])
+    ]),
+    el("div", { class: "rule", style: "margin-top:3rem; padding-top:2rem; max-width:36rem" }, [
+      kicker("Forget everything on this device"),
+      el("p", { class: "lede", style: "font-size:0.95rem", text: "This cannot be undone. The left hand will have nothing left to find." }),
+      btn(forgotten ? "Forgotten" : "Erase journal, log, and vows", function () {
+        state.logs = [];
+        state.pages = [];
+        state.vows = [];
+        forgotten = true;
+        save();
+        render();
+      })
+    ]),
+    el("p", { style: "margin-top:2.5rem" }, [
+      el("a", { class: "action", href: "#/", text: "Return to the premise", onClick: function (e) { e.preventDefault(); go("#/"); } })
+    ])
+  ]);
+}
+
+let painted = "";
+
+function render() {
+  applyTheme();
+  const key = (chamber.open ? "chamber:" + chamberLeaving : route) + ":" + textFilter + ":" + logKind + ":" + vowKind + ":" + (openLogId || "") + ":" + (openPageId || "") + ":" + (forgotten ? "1" : "0") + ":" + (logRunning ? "r" : "s");
+  const root = document.getElementById("app");
+  root.replaceChildren();
+  let view;
+  if (chamber.open) view = pageChamber();
+  else if (route === "/texts") view = pageTexts();
+  else if (route === "/prayer") view = pagePrayer();
+  else if (route === "/log") view = pageLog();
+  else if (route === "/journal") view = pageJournal();
+  else if (route === "/disciplines") view = pageDisciplines();
+  else if (route === "/privacy") view = pagePrivacy();
+  else view = pagePremise();
+  root.appendChild(view);
+  if (key !== painted) {
+    painted = key;
+    if (!chamber.open) window.scrollTo(0, 0);
+  }
+  restoreFields();
+}
+
+function restoreFields() {
+  const areas = document.querySelectorAll("textarea");
+  if (chamber.open && chamberLeaving === "seal" && areas[0]) areas[0].value = chamberReflection;
+  if (!chamber.open && route === "/log" && areas[0]) areas[0].value = logReflection;
+  if (!chamber.open && route === "/journal" && areas[0]) areas[0].value = journalDraft;
+}
+
+function ensureTick() {
+  if (tick) return;
+  tick = setInterval(function () {
+    let dirty = false;
+    if (chamber.open) { chamberNow = Date.now(); dirty = true; }
+    if (logRunning && logStartedAt != null) {
+      const next = Math.floor((Date.now() - logStartedAt) / 1000);
+      if (next !== logElapsed) { logElapsed = next; dirty = true; }
+    }
+    if (dirty) {
+      const active = document.activeElement;
+      const typing = active && (active.tagName === "TEXTAREA" || active.tagName === "INPUT");
+      if (typing) {
+        const clock = document.querySelector(".clock");
+        if (clock && !chamber.open && route === "/log") clock.textContent = formatClock(logElapsed);
+        if (chamber.open && chamber.minutes != null && clock) {
+          const elapsed = chamberNow - (chamber.enteredAt || chamberNow);
+          const limitMs = chamber.minutes * 60 * 1000;
+          const remaining = limitMs - elapsed;
+          clock.textContent = remaining <= 0 ? "00:00" : formatClock(Math.ceil((remaining / 1000)));
+        }
+      } else if (chamber.open || route === "/log") {
+        render();
+      }
+    }
+  }, 250);
+}
+
+window.addEventListener("hashchange", function () {
+  route = routeFromHash();
+  render();
+});
+
+window.addEventListener("popstate", function () {
+  if (chamber.open) closeChamber();
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+
+applyTheme();
+ensureTick();
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "The Secret Teachings of Jesus",
+  "short_name": "Inner Room",
+  "description": "Matthew 6 \u2014 The Inner Room. A quiet, offline companion for secret prayer, alms, and fasting.",
+  "display": "standalone",
+  "orientation": "portrait",
+  "scope": "./",
+  "start_url": "./index.html",
+  "theme_color": "#fbf9f5",
+  "background_color": "#141210",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
